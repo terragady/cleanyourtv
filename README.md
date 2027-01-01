@@ -24,6 +24,12 @@ HOME_KEY_SERVICE=1 TV_HOST=192.168.50.115 launcher/build-and-install.sh
 # Push theme without rebuilding
 TV_HOST=192.168.50.115 tools/theme.sh work/tcl-75c8k/theme
 
+# Push Home Assistant panel config without rebuilding (copy work/tcl-75c8k/ha-config.example.json to ha-config.json)
+TV_HOST=192.168.50.115 tools/ha-config.sh ha-config.json
+
+# Push Home Assistant panel config to the local Android TV emulator
+tools/ha-config.sh --emulator ha-config.json
+
 # Re-apply full TV setup (e.g. after a firmware update)
 TV_HOST=192.168.50.115 work/tcl-75c8k/install.sh
 

@@ -1,0 +1,66 @@
+{
+  "url": "http://192.168.50.10:8123",
+  "token": "REPLACE_WITH_LONG_LIVED_ACCESS_TOKEN",
+  "sensors": [
+    {
+      "entity": "sensor.mitsubishi_heat_pump_outside_air_temp",
+      "label": "Outside"
+    }
+  ],
+  "waste_entity": "sensor.next_waste_pickup",
+  "alerts": [
+    {
+      "entity": "binary_sensor.front_door_door",
+      "when": "on",
+      "label": "Front door open",
+      "severity": "urgent"
+    },
+    {
+      "entity": "lock.front_door",
+      "when": "unlocked",
+      "label": "Front door unlocked",
+      "severity": "warn"
+    }
+  ],
+  "radios": [
+    "media_player.malypinell",
+    "media_player.pinell_supersound_202"
+  ],
+  "radio_label": "Stop radio",
+  "controls": [
+    {
+      "type": "action",
+      "label": "Dzień",
+      "entity": "scene.living_room_daylight"
+    },
+    {
+      "type": "action",
+      "label": "Wieczór",
+      "entity": "scene.living_room_evening"
+    },
+    {
+      "type": "action",
+      "label": "Noc",
+      "entity": "button.noc"
+    },
+    {
+      "type": "light",
+      "label": "Spotlights",
+      "entity": "light.living_room_spotlights_dimmer"
+    },
+    {
+      "type": "climate",
+      "label": "Heat Pump",
+      "entity": "climate.mitsubishi_heat_pump",
+      "step": 1.0,
+      "modes": ["heat", "cool", "dry", "fan_only", "off"]
+    },
+    {
+      "type": "climate",
+      "label": "Mill Heater",
+      "entity": "climate.mill_heatergen3convector",
+      "step": 0.5,
+      "modes": ["heat", "auto", "off"]
+    }
+  ]
+}

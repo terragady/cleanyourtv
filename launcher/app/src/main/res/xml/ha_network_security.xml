@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cleartext ws:// is needed for local Home Assistant instances (http://192.168.x.x:8123).
+     HaConfig and HaClient's custom OkHttp Dns enforce private LAN addresses only, so no
+     connection can ever leave the local network. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
