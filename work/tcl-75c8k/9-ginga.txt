@@ -1,0 +1,2 @@
+# TCL 75C8K - batch 9: Ginga, the Brazilian digital-TV middleware. Not used in Europe. Re-enable if Live TV misbehaves.
+tv.mopa.ginga

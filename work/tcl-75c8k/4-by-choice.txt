@@ -1,0 +1,11 @@
+# TCL 75C8K - batch 4: off by the owner's choice
+com.google.android.youtube.tv          # official YouTube (SmartTube is used instead)
+com.tcl.airplay2                       # AirPlay, with the next two lines
+com.mediatek.AirplayAPK
+com.mediatek.airplaydaemon
+com.tcl.miracast                       # Miracast screen mirroring
+com.tcl.magiconnectfree                # TCL T-Cast phone mirroring
+com.tcl.gamebar                        # game mode / VRR overlay
+com.tcl.ui_mediaCenter                 # USB media player
+com.tcl.gallery                        # USB photo gallery + TCL screensaver
+com.tcl.UpdatePeripheral               # TCL soundbar firmware updates

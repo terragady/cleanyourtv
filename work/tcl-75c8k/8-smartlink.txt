@@ -1,0 +1,2 @@
+# TCL 75C8K - batch 8: new in firmware AU04. Starts at boot, has INTERNET and key injection, links to the TCL analytics (tcl.bi) and ttvs packages. Disabled on trial; re-enable if a remote button or input stops working.
+com.tcl.smartlink.core

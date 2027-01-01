@@ -1,0 +1,7 @@
+# TCL 75C8K (G08, tcl9618, Google TV 14, UTT2.250416.001 AU02) - batch 1: tracking and analytics
+com.tcl.ttvs                           # Samba TV ACR, TCL analytics; also the firmware updater (pm enable it to update)
+com.tcl.logkit                         # log capture and upload
+com.tcl.usercenter                     # TCL account sign-in nags
+com.android.adservices.api             # Android ad measurement
+com.android.federatedcompute.services
+com.android.ondevicepersonalization.services

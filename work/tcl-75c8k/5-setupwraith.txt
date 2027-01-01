@@ -1,0 +1,3 @@
+# TCL 75C8K - batch 5: the other HOME candidate, disabled while launcherx still owns Home.
+# The saved Wi-Fi networks belong to android.uid.system after re-joining, not setupwraith.
+com.google.android.tungsten.setupwraith

@@ -1,0 +1,2 @@
+# TCL 75C8K - batch 7: the Google TV app (shown as Google Play Movies), by choice. Purchases stay on the account.
+com.google.android.videos

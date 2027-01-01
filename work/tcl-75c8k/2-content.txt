@@ -1,0 +1,9 @@
+# TCL 75C8K - batch 2: TCL content, ads, promos, retail demo
+com.tcl.channelplus                    # TCL Live FAST channels
+com.tcl.tv.tclhome_passive             # pushes TCL content to the home screen at boot
+com.tcl.partnercustomizer              # TCL tweaks to Google TV home rows
+com.tcl.interactive                    # TCL TIAS background service
+com.tcl.messagebox                     # TCL push messages and promos
+com.tcl.waterfall.overseas             # TCL recommendation browser
+com.tcl.exhibit                        # retail demo
+com.tcl.esticker                       # retail demo stickers

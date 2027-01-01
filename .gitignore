@@ -1,0 +1,22 @@
+tools/venv
+tools/adbkey/
+__pycache__/
+launcher/.gradle/
+launcher/build/
+launcher/app/build/
+launcher/local.properties
+.idea/
+*.iml
+
+# TV dumps and local secrets (HA token/URL) stay local
+backup/
+ha-config.json
+*.local.json
+shots/
+.DS_Store
+
+# Generated install bundles and JVM crash reports
+*.apk
+*.aab
+launcher/hs_err_pid*.log
+launcher/replay_pid*.log

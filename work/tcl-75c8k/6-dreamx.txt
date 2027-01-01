@@ -1,0 +1,4 @@
+# TCL 75C8K - batch 6: Google ambient screensaver (promos), after screensaver_components was set to
+# com.gathin.tvhome/.ClockDream. Undo: also put screensaver_components back to
+# com.google.android.apps.tv.dreamx/.service.Backdrop.
+com.google.android.apps.tv.dreamx
