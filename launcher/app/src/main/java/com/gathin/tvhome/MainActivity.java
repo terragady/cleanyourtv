@@ -2746,9 +2746,23 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     @Override public void onLibraryUp() {
+        if (singleRow) {
+            if (haPanel != null && haPanel.focusFromBelow()) return;
+            View top = btnInputs.getVisibility() == View.VISIBLE ? btnInputs : firstTopButton();
+            top.requestFocus();
+            return;
+        }
         if (adapter.appCount() == 0) { firstTopButton().requestFocus(); return; }
         int lastRow = ((adapter.appCount() - 1) / COLUMNS) * COLUMNS;
         focusTile(Math.min(lastRow + lastFocused % COLUMNS, adapter.appCount() - 1));
+    }
+
+    @Override public void onLibrarySide(int keyCode) {
+        if (!singleRow || adapter.appCount() == 0) return;
+        boolean backward = rtlAppGrid ? keyCode == KeyEvent.KEYCODE_DPAD_RIGHT : keyCode == KeyEvent.KEYCODE_DPAD_LEFT;
+        if (backward) {
+            focusTile(adapter.focusablePosition(adapter.appCount() - 1));
+        }
     }
 
     private void focusLibrary() {
