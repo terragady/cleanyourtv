@@ -202,6 +202,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private TextView raceKicker, raceHeadline, raceSessions, raceWhen;
     /** game_day: each team's next game from an add-on, rotating in the race panel; null when the key is off. */
     private GameDay gameDay;
+    private View haPanelView;
+    private HaPanel haPanel;
+    private int lastGridTopPadding;
     private View raceBar;
     private LinearLayout racePager;
     private long rotationStart;
@@ -609,6 +612,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         raceBar = findViewById(R.id.raceBar);
         racePager = findViewById(R.id.racePager);
         gameDay = GameDay.create(this, cfg.gameDay, handler, this::updatePanel);
+        haPanelView = findViewById(R.id.haPanel);
+        haPanel = HaPanel.create(this, haPanelView,
+                () -> {
+                    View top = btnInputs.getVisibility() == View.VISIBLE ? btnInputs : firstTopButton();
+                    top.requestFocus();
+                },
+                () -> focusTile(singleRow ? lastFocused : lastFocused % COLUMNS));
+        if (haPanelView != null) {
+            haPanelView.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> positionHaPanel());
+        }
         // The rotation runs on the clock that never jumps: setting the TV's time must not stall or stretch a turn.
         rotationStart = SystemClock.elapsedRealtime();
         showStats = cfg.showStats;
@@ -750,6 +763,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             // A single row never shows the names under its tiles (the title above the row names the app), so the
             // 7dp gap and 22dp label item_app.xml keeps for them would only lift the row: sit it that much lower.
             if (singleRow && !cfg.alwaysShowNames) want += (int) (29 * density);
+            lastGridTopPadding = want;
+            positionHaPanel();
             if (grid.getPaddingTop() != want) {
                 grid.setPadding(grid.getPaddingLeft(), want, grid.getPaddingRight(), grid.getPaddingBottom());
                 // A vertical grid parks the dock on the new padding line by scrolling (onTileFocused); a sideways
@@ -943,6 +958,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
             if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return true;
             if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                if (haPanel != null && haPanel.focusFromAbove()) return true;
                 // Back to the dock tile Up came from, not wherever the focus finder lands.
                 focusTile(singleRow ? lastFocused : lastFocused % COLUMNS);
                 return true;
@@ -1132,6 +1148,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         updateClockVisibility();
         clockRefresh.start();   // with timeReceiver: while Home is visible, paused or not
         tileRefresh.onStart();
+        if (haPanel != null) haPanel.start();
     }
 
     @Override
@@ -1379,6 +1396,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (cardPrompt != null) cardPrompt.dismiss();
         if (appLibrary != null) appLibrary.close();
         if (openPopup != null) openPopup.dismiss();
+        if (haPanel != null) haPanel.dismissDialog();
     }
 
     @Override
@@ -1390,6 +1408,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         handler.removeCallbacks(clockCheck);
         stopped = true;
         tileRefresh.onStop();
+        if (haPanel != null) haPanel.stop();
         // With a key helper on, the process stays in the foreground: Android sends RUNNING_LOW once, often while
         // Home is still in front (which keeps everything), and calls onTrimMemory again only when the level
         // changes. Read the level now that Home is gone, so the tiles go even when the callback came too early.
@@ -1456,6 +1475,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         RemoteKeys.release(this);
         cancelHoldOk();
         if (gameDay != null) gameDay.shutdown();
+        if (haPanel != null) haPanel.shutdown();
         unregisterReceiver(packageReceiver);
         if (openOnStartOnWake) unregisterReceiver(wakeReceiver);
         if (waitingForStorage) {
@@ -2531,9 +2551,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         int count = adapter.appCount();
         int target;
         if (singleRow) {
-            // One row: Up leaves for the top bar, Down has nowhere to go, and Left/Right walk the whole row,
-            // stopping at its two ends (the default focus search scrolls the row to the next tile).
-            if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return false;
+            // One row: Up enters the HA strip when shown, else leaves for the top bar.
+            if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
+                return haPanel != null && haPanel.focusFromBelow();
+            }
             if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) return true;
             boolean forward = rtlAppGrid ? keyCode == KeyEvent.KEYCODE_DPAD_LEFT : keyCode == KeyEvent.KEYCODE_DPAD_RIGHT;
             int last = adapter.focusablePosition(count - 1);
@@ -2557,7 +2578,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     rtlAppGrid, keyCode == KeyEvent.KEYCODE_DPAD_LEFT);
         }
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
-            if (position < COLUMNS) return false;          // dock row: let focus move to the top bar
+            if (position < COLUMNS) {
+                return haPanel != null && haPanel.focusFromBelow();
+            }
             target = position - COLUMNS;
         } else {
             int lastRowStart = ((count - 1) / COLUMNS) * COLUMNS;
@@ -2651,6 +2674,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         buttons.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> align.run());
     }
 
+    /** Positions the Home Assistant strip just above the app slider without shrinking the grid. */
+    private void positionHaPanel() {
+        if (haPanelView == null || haPanelView.getVisibility() != View.VISIBLE) return;
+        int panelH = haPanelView.getHeight();
+        if (panelH <= 0 || lastGridTopPadding <= 0) return;
+        float y = Math.max(12f * density, lastGridTopPadding - panelH - 28f * density);
+        haPanelView.setTranslationY(y);
+    }
+
     /** The first top-bar button after Inputs that is shown, in bar order (top_bar_apps, the network pill, ...); Settings is always there. */
     private View firstTopButton() {
         ViewGroup bar = findViewById(R.id.topButtons);
@@ -2714,9 +2746,23 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     @Override public void onLibraryUp() {
+        if (singleRow) {
+            if (haPanel != null && haPanel.focusFromBelow()) return;
+            View top = btnInputs.getVisibility() == View.VISIBLE ? btnInputs : firstTopButton();
+            top.requestFocus();
+            return;
+        }
         if (adapter.appCount() == 0) { firstTopButton().requestFocus(); return; }
         int lastRow = ((adapter.appCount() - 1) / COLUMNS) * COLUMNS;
         focusTile(Math.min(lastRow + lastFocused % COLUMNS, adapter.appCount() - 1));
+    }
+
+    @Override public void onLibrarySide(int keyCode) {
+        if (!singleRow || adapter.appCount() == 0) return;
+        boolean backward = rtlAppGrid ? keyCode == KeyEvent.KEYCODE_DPAD_RIGHT : keyCode == KeyEvent.KEYCODE_DPAD_LEFT;
+        if (backward) {
+            focusTile(adapter.focusablePosition(adapter.appCount() - 1));
+        }
     }
 
     private void focusLibrary() {

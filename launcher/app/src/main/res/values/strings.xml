@@ -160,4 +160,21 @@
     <string name="clock_format_system">System</string>
     <string name="clock_format_12">12-hour</string>
     <string name="clock_format_24">24-hour</string>
+
+    <!-- Home Assistant panel -->
+    <string name="ha_settings_state">Home Assistant: %1$s</string>
+    <string name="ha_settings_not_configured">Not configured</string>
+    <string name="ha_turn_on">Turn on</string>
+    <string name="ha_turn_off">Turn off</string>
+    <string name="ha_dimmer_hint">Left / Right to adjust brightness</string>
+    <string name="ha_mode_label">Mode</string>
+    <string name="ha_room_temp">Room %1$s°</string>
+    <string name="ha_stop_radio">Stop radio</string>
+    <string name="ha_offline">Home Assistant offline</string>
+    <string name="ha_auth_error">Home Assistant token invalid</string>
+    <string name="ha_waste_tomorrow">Waste tomorrow: %1$s</string>
+    <string name="ha_waste_today">Waste today: %1$s</string>
+    <string name="ha_state_heating">Heating</string>
+    <string name="ha_state_cooling">Cooling</string>
+    <string name="ha_state_idle">Idle</string>
 </resources>

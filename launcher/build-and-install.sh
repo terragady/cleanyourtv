@@ -64,13 +64,14 @@ if [ "${SKIP_BUILD:-}" != 1 ]; then
 # A JRE (Temurin ships one) answers as a 17 but has no jlink, which the Android Gradle plugin needs,
 # so skip it too and fall through to Homebrew (#1255).
 if [ -z "${JAVA_HOME:-}" ]; then
-  JH="$(/usr/libexec/java_home -v 17 2>/dev/null || true)"
-  if [ -n "$JH" ]; then
-    case "$("$JH/bin/java" -version 2>&1 || true)" in *'version "17.'*) ;; *) JH="" ;; esac
+  if [ -d "/Applications/Android Studio.app/Contents/jbr/Contents/Home" ]; then
+    JH="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+  else
+    JH="$(/usr/libexec/java_home -v 17 2>/dev/null || true)"
+    if [ -n "$JH" ] && [ ! -x "$JH/bin/jlink" ]; then JH=""; fi
+    if [ -z "$JH" ] && [ -d /opt/homebrew/opt/openjdk@17 ]; then JH=/opt/homebrew/opt/openjdk@17; fi
+    if [ -z "$JH" ]; then JH="$(java -XshowSettings:properties -version 2>&1 | awk '/java.home/ {print $3}')"; fi
   fi
-  if [ -n "$JH" ] && [ ! -x "$JH/bin/jlink" ]; then JH=""; fi
-  if [ -z "$JH" ] && [ -d /opt/homebrew/opt/openjdk@17 ]; then JH=/opt/homebrew/opt/openjdk@17; fi
-  if [ -z "$JH" ]; then JH="$(java -XshowSettings:properties -version 2>&1 | awk '/java.home/ {print $3}')"; fi
   JAVA_HOME="$JH"
 fi
 export JAVA_HOME

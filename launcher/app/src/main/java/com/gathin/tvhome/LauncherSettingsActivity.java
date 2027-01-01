@@ -34,11 +34,13 @@ public final class LauncherSettingsActivity extends Activity {
     private final TextView[] dockChoices = new TextView[DOCK_OPACITIES.length];
     private static final String[] CLOCK_FORMATS = {"system", "12", "24"};
     private final TextView[] clockChoices = new TextView[CLOCK_FORMATS.length];
+    private TextView haChoice;
     private TextView wallpaperChoice;
     private TextView animationsChoice;
     private TextView advancedChoice;
     private TextView followThemeChoice;
     private TextView openOnStartChoice;
+    private boolean haEnabled;
     private int columns;
     private int rowsBelowDock;
     private int dockOpacity;
@@ -123,6 +125,14 @@ public final class LauncherSettingsActivity extends Activity {
             reverseRow(dockChoices);
             reverseRow(clockChoices);
         }
+        haEnabled = HaConfig.isEnabled(this);
+        haChoice = findViewById(R.id.haChoice);
+        haChoice.setOnClickListener(v -> {
+            haEnabled = !haEnabled;
+            HaConfig.setEnabled(this, haEnabled);
+            setResult(RESULT_OK);
+            refresh();
+        });
         wallpaperChoice = findViewById(R.id.wallpaperChoice);
         wallpaperChoice.setOnClickListener(v -> showWallpaperPicker());
         animationsChoice = findViewById(R.id.animationsChoice);
@@ -305,6 +315,10 @@ public final class LauncherSettingsActivity extends Activity {
         for (int i = 0; i < clockChoices.length; i++) {
             clockChoices[i].setSelected(CLOCK_FORMATS[i].equals(clockFormat));
         }
+        String haStateText = !HaConfig.hasConfigFile(this)
+                ? getString(R.string.ha_settings_not_configured)
+                : getString(haEnabled ? R.string.on : R.string.off);
+        haChoice.setText(getString(R.string.ha_settings_state, haStateText));
         animationsChoice.setText(getString(R.string.animations_state,
                 getString(animations ? R.string.on : R.string.off)));
         advancedChoice.setText(getString(R.string.advanced_effects_state,

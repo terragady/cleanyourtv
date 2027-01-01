@@ -9,6 +9,8 @@
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- Local-network Home Assistant WebSocket only (HaClient blocks all non-LAN addresses). -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Needed since Android 10 to read the Wi-Fi network name for the network pill. Never requested at
          runtime: build-and-install grants it with pm grant, so lint's Android 12 "ask for COARSE with
          FINE" rule does not apply here. -->
@@ -84,6 +86,7 @@
         android:banner="@drawable/banner"
         android:theme="@style/Theme.TvHome"
         android:allowBackup="false"
+        android:networkSecurityConfig="@xml/ha_network_security"
         android:localeConfig="@xml/locales_config"
         android:process="${launcherProcessName}">
 
@@ -222,6 +225,13 @@
         <provider
             android:name=".ThemeProvider"
             android:authorities="${applicationId}.theme"
+            android:exported="true"
+            android:permission="android.permission.WRITE_SECURE_SETTINGS" />
+
+        <!-- tools/ha-config.sh writes ha-config.json into app-private storage (ADB shell only). -->
+        <provider
+            android:name=".HaConfigProvider"
+            android:authorities="${applicationId}.ha"
             android:exported="true"
             android:permission="android.permission.WRITE_SECURE_SETTINGS" />
 
